@@ -4,6 +4,8 @@ Tampermonkey userscript for Paradox games (Victoria 3, EU5 and anything else on 
 
 Merge of the original per-game modpack script with [Greasy Fork 581183 – ModsBase auto download](https://greasyfork.org/en/scripts/581183-modsbase-auto-download), plus a skymods.io lookup that replaced the dead `catalogue.smods.ru` mirror.
 
+Project page: <https://mastagema.github.io/steam-workshop-manager-downloader/> · Direct install: <https://raw.githubusercontent.com/MastaGema/steam-workshop-manager-downloader/main/skymods-merged.user.js>
+
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
