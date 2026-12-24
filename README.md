@@ -59,3 +59,5 @@ python -I test/realsky.py     # skymods.io payload parser against saved real sea
 - The script cannot unzip or install into `Documents\Paradox Interactive\<game>\mod`. That needs a local companion app, which is the next project.
 - If skymods.io ever renders results purely client-side, the scrape would report "Not on Skymods" even for mods that exist there.
 - Update detection trusts Steam's `time_updated`; a mod can be re-uploaded on ModsBase without Steam changing.
+
+No tokens or chats were harmed in the making of this wibecoded mess thanks https://greasyfork.org/en/users/1575945-star-tanuki07 for his script 
