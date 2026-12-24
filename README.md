@@ -1,4 +1,4 @@
-# Steam Workshop → Skymods / ModsBase modpack manager
+# Steam Workshop → Skymods / ModsBase downloader
 
 Tampermonkey userscript for Paradox games (Victoria 3, EU5 and anything else on Steam Workshop) that keeps per-game modpacks and pulls the matching ModsBase download straight from a Workshop page.
 
