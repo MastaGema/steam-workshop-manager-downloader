@@ -1,0 +1,5 @@
+# python bytecode
+__pycache__/
+
+# saved web pages used by test/realbrowse.py and test/realsky.py
+tmp_*.html

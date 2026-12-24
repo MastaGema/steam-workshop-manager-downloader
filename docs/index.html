@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steam Workshop modpack manager — Skymods / ModsBase userscript</title>
+<meta name="description" content="Tampermonkey userscript: per-game modpacks for Steam Workshop, direct ModsBase downloads through skymods.io, and update checks against the version you actually downloaded.">
+<style>
+  :root {
+    --bg: #10151b;
+    --panel: #171f28;
+    --panel-2: #1d2732;
+    --line: #2a3644;
+    --text: #dfe6ee;
+    --muted: #93a3b4;
+    --green: #5c7e10;
+    --blue: #1a73a8;
+    --amber: #b07d1a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  a { color: #66c0f4; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px 72px; }
+  header { padding: 64px 0 34px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 10px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 18px; max-width: 62ch; }
+  .cta {
+    display: inline-block; margin-top: 24px; padding: 12px 22px; border-radius: 4px;
+    background: var(--green); color: #fff; text-decoration: none; font-weight: 600;
+  }
+  .cta:hover { filter: brightness(1.15); }
+  .cta + .cta { background: var(--blue); margin-left: 10px; }
+  h2 { font-size: 22px; font-weight: 600; margin: 46px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .sq {
+    width: 22px; height: 22px; border-radius: 4px; color: #fff; font-size: 12px; line-height: 22px;
+    text-align: center; display: inline-block; vertical-align: middle; margin-right: 8px;
+  }
+  .legend div { font-size: 15px; color: var(--muted); }
+  ol { padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  code, pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 14px; }
+  pre { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; overflow-x: auto; color: #cfe3f5; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td code { color: #9fd08f; }
+  footer { margin-top: 54px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .note { border-left: 3px solid var(--amber); padding: 4px 0 4px 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Steam Workshop modpack manager</h1>
+  <p class="sub">A Tampermonkey userscript for Paradox games: keep a modpack per game, pull the matching ModsBase file straight from a Workshop page, and see at a glance which mods you already have at the newest version.</p>
+  <a class="cta" href="https://raw.githubusercontent.com/MastaGema/steam-workshop-manager-downloader/main/skymods-merged.user.js">Install the userscript</a>
+  <a class="cta" href="https://github.com/MastaGema/steam-workshop-manager-downloader">Source on GitHub</a>
+</header>
+
+<h2>What it does</h2>
+<div class="grid">
+  <div class="card"><h3>Modpacks per game</h3><p>Every <code>appid</code> gets its own named packs with one active pack. Victoria 3 and EU5 never mix.</p></div>
+  <div class="card"><h3>Direct download</h3><p>Resolves the ModsBase page through skymods.io, clicks through to the file and closes the tabs it opened.</p></div>
+  <div class="card"><h3>Updates on your terms</h3><p>Nothing is fetched until you press <em>Check for updates</em>. Steam's update time is compared against the version you last downloaded.</p></div>
+  <div class="card"><h3>Bulk actions</h3><p>Add a whole collection, add everything visible on a browse page, or download the active pack in one go.</p></div>
+  <div class="card"><h3>Manage window</h3><p>Create, rename, switch and clear packs, remove individual mods, and fill in missing mod titles.</p></div>
+  <div class="card"><h3>Survives Cloudflare</h3><p>When the background request is blocked, a real skymods.io tab does the scraping and hands the result back before closing.</p></div>
+</div>
+
+<h2>The card squares</h2>
+<p>Two small squares on every workshop card, and the same pair inside Steam's own <em>Subscribe to download</em> box on a mod page. They are inserted in normal flow, so they never sit on top of the thumbnail.</p>
+<div class="legend">
+  <div><span class="sq" style="background:var(--blue)">✓</span>in the active modpack</div>
+  <div><span class="sq" style="background:var(--blue)">+</span>not in the modpack</div>
+  <div><span class="sq" style="background:var(--green)">✓</span>downloaded the newest known version</div>
+  <div><span class="sq" style="background:var(--amber)">↻</span>downloaded an older version</div>
+  <div><span class="sq" style="background:var(--green)">↓</span>never downloaded</div>
+</div>
+
+<h2>How it works</h2>
+<ol>
+  <li><strong>Resolve.</strong> <code>https://skymods.io/search?q=&lt;workshopId&gt;</code> is fetched and the download URL is read out of the Next.js flight payload embedded in the page. <code>catalogue.smods.ru</code> is dead, so this replaced it.</li>
+  <li><strong>Fall back.</strong> If Cloudflare rejects the background request, a real tab is opened so your browser passes the challenge, the result is written to a shared storage key, acknowledged, and only then is the tab closed.</li>
+  <li><strong>Download.</strong> The ModsBase tab is auto-clicked through the detail page to the final file link, the download is recorded with the Steam revision it matched, and the tab closes 8 seconds later.</li>
+</ol>
+
+<h2>Install</h2>
+<ol>
+  <li>Add <a href="https://www.tampermonkey.net/">Tampermonkey</a> to your browser.</li>
+  <li>Click <em>Install the userscript</em> above, or drag <code>skymods-merged.user.js</code> onto the Tampermonkey dashboard.</li>
+  <li>Open any Steam Workshop page — the panel appears at the bottom right.</li>
+</ol>
+
+<h2>Storage</h2>
+<table>
+  <tr><th>key</th><th>contents</th></tr>
+  <tr><td><code>modpacks</code></td><td><code>{ games: { app_&lt;appid&gt;: { name, active, packs } } }</code></td></tr>
+  <tr><td><code>dl_&lt;id&gt;</code></td><td>when you downloaded it and which Steam revision you got</td></tr>
+  <tr><td><code>steamTs</code></td><td>cached Steam update times, so card states survive a reload</td></tr>
+  <tr><td><code>gameNames</code></td><td>appid to display name</td></tr>
+</table>
+<p>Old single-list formats migrate into the current game's pack on first run.</p>
+
+<h2>Verifying it yourself</h2>
+<p>Needs Chrome and Python. The suite maps the real hostnames onto a local server, loads the script in headless Chrome and reads a JSON verdict out of the dumped DOM.</p>
+<pre>python -I test/verify.py      # 14 scenarios: modpacks, updates, Cloudflare fallback, card squares
+python -I test/realbrowse.py  # card detection against saved real Steam pages</pre>
+
+<h2>Limits</h2>
+<p class="note">The script cannot unzip into <code>Documents\Paradox Interactive\&lt;game&gt;\mod</code> or switch which mods the game loads — browsers are not allowed to do that. A local companion app is the next step and is being designed separately.</p>
+<ul>
+  <li>Update detection trusts Steam's <code>time_updated</code>; a ModsBase re-upload without a Steam change is invisible.</li>
+  <li>If skymods.io ever renders results purely client-side, the scrape would report a mod as missing.</li>
+</ul>
+
+<footer>
+  Merges the behaviour of <a href="https://greasyfork.org/en/scripts/581183-modsbase-auto-download">Greasy Fork 581183 — ModsBase auto download</a>. Not affiliated with Valve, Paradox Interactive, Skymods or ModsBase.
+</footer>
+
+</div>
+</body>
+</html>
